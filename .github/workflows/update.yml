@@ -1,0 +1,69 @@
+name: Update Taiwan stock chip dashboard
+on:
+  schedule:
+    - cron: '0 14 * * 1-5'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'engine.py'
+      - 'update.py'
+      - 'config.json'
+      - 'stocks.json'
+      - 'site/**'
+      - 'requirements.txt'
+      - '.github/workflows/update.yml'
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: chip-dashboard
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Smoke tests
+        run: python -m unittest discover -s tests -v
+      - name: Update and export dashboard
+        id: update
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            python -u update.py --export-only
+          else
+            python -u update.py
+          fi
+      - name: Persist incremental database
+        if: ${{ always() && steps.update.outcome != 'skipped' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: persist incremental stock data"
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy pages
+        id: deployment
+        uses: actions/deploy-pages@v4

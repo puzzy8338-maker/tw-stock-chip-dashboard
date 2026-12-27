@@ -1,0 +1,6 @@
+__pycache__/
+*.tmp
+data/auto_stock_source.ipynb
+site/data/
+site/plotly.min.js
+.venv/

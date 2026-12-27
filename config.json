@@ -1,0 +1,12 @@
+{
+  "history_years": 1,
+  "recent_days": 10,
+  "max_requests": 180,
+  "max_minutes": 32,
+  "batch_size": 12,
+  "batches_per_stock": 2,
+  "batch_delay_seconds": 15,
+  "base_fallback_per_stock": 12,
+  "refresh_top50": true,
+  "stock_list": ""
+}
