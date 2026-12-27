@@ -1,1 +1,1 @@
-{"cursor":0,"status":"已匯入 Google Drive 歷史快取；等待首次線上補抓","processed":0,"requests":0}
+{"cursor": 0, "status": "完成全市場批次補抓；剩餘欄位由後續排程補齊", "processed": 0, "requests": 141, "bulk": {"dates": 25, "price": 3086, "margin": 3078, "flow": 3475, "lending": 3072}, "updated_at": "2026-12-27T15:51:16.970181+08:00", "errors": {}}
