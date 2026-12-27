@@ -5,7 +5,7 @@
 ## 部署
 1. 建立 GitHub repo `tw-stock-chip-dashboard`，預設分支 `main`，將本專案（包含隱藏資料夾 `.github`）上傳。
 2. Repo → Settings → Pages → Build and deployment → Source 選 **GitHub Actions**。
-3. 第一次推送程式時以既有 data/ 資料庫快速產出網站（不請求外部 API）。如需立即補抓缺漏，請至 Actions → Update Taiwan stock chip dashboard → Run workflow；手動與排程執行會更新資料庫並重新部署。
+3. 推送資料更新程式時先執行近期逐日全市場批次回補並建站。如需立即補抓缺漏，請至 Actions → Update Taiwan stock chip dashboard → Run workflow；手動與排程執行會更新資料庫並重新部署。
 4. 後續每天週一至週五台灣時間 22:00（UTC 14:00）觸發；GitHub 排程可能延遲。也能手動執行。
 5. 免費 FinMind 不需 Token；如有 Token，可在 Settings → Secrets and variables → Actions 新增 `FINMIND_TOKEN`，不要寫入程式／CSV。
 
@@ -40,3 +40,5 @@ python -m http.server 8000 -d site
 - `backup-manifest.json` 記載初次下載檔案的 SHA-256、位元組與相對路徑；請保留此原始快照清單供後續 Git 歷史比對。
 - MARKET 211 檔、TWT72U 212 檔、AGG_FLOW 206 檔、AGG_TAIEX_CLOSE 1 檔；未刪除歷史資料。
 - 離線驗證：197 個股、33 個產業＋全清單。原始快取股價最晚 2026-12-04；加權指數與聚合流量最晚 2026-11-06。排程完成新的 API 補抓以前仍可能落後，非即時行情。
+
+- 近期回補優先按交易日取得 TWSE MI_INDEX、TPEx OTC、融資與 TWT93U/SLBNLB 報表，核對日期、僅補缺值；每日仍由逐股 FinMind 補足其餘欄位。

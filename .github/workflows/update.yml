@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'engine.py'
+      - 'bulk_refresh.py'
       - 'update.py'
       - 'config.json'
       - 'stocks.json'
@@ -40,7 +41,7 @@ jobs:
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
         run: |
           if [ "${{ github.event_name }}" = "push" ]; then
-            python -u update.py --export-only
+            python -u update.py --bulk-only
           else
             python -u update.py
           fi

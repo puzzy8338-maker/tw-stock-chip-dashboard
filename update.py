@@ -50,7 +50,7 @@ class RequestBudget:
     def wrap(self, get):
         def bounded(url, **kw):
             self.check()
-            is_twse = "twse.com.tw/" in url
+            is_twse = "twse.com.tw/" in url or "tpex.org.tw/" in url
             is_fin = "finmindtrade.com/" in url
             if is_fin and self.fin_limited:
                 raise RuntimeError("FinMind 本輪限流，跳過後續請求")
@@ -157,7 +157,7 @@ def update_stock(code, start, end, dates, cfg):
             if info.get("coverage_have",0)>=total: break
             time.sleep(int(cfg["batch_delay_seconds"]))
 
-def run_update(cfg, start, end):
+def run_update(cfg, start, end, bulk_only=False):
     state_path = DB / "state.json"
     state = read_json(state_path, {"cursor":0})
     budget = RequestBudget(int(cfg["max_requests"]),int(cfg["max_minutes"]))
@@ -166,11 +166,16 @@ def run_update(cfg, start, end):
     errors = {}
     processed = 0
     try:
-        u = universe(cfg)
+        u = universe(cfg,refresh=not bulk_only)
         codes = list(dict.fromkeys(c for x in u["groups"].values() for c in x))
         if not codes: raise Pause("股票來源未取得：請設定 stocks.json 或公開來源")
         taiex = e.agg_get_taiex(start,end)
         dates = pd.DatetimeIndex(taiex.index)
+        from bulk_refresh import bulk_recent
+        if len(dates):
+            state["bulk"] = bulk_recent(codes, dates, cfg, budget)
+        if bulk_only:
+            raise Pause("完成全市場批次補抓；剩餘欄位由後續排程補齊")
         cursor = int(state.get("cursor",0)) % len(codes)
         for i in range(len(codes)):
             budget.check()
@@ -242,11 +247,12 @@ def export(start,end):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--export-only",action="store_true")
+    ap.add_argument("--bulk-only",action="store_true")
     args=ap.parse_args()
     cfg=read_json(CONFIG,{})
     end=pd.Timestamp(e.taipei_now().date())
     start=end-pd.DateOffset(years=int(cfg["history_years"]))
-    if not args.export_only: run_update(cfg,start,end)
+    if not args.export_only: run_update(cfg,start,end,args.bulk_only)
     export(start,end)
 
 if __name__=="__main__": main()

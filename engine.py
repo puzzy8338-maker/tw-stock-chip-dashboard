@@ -6213,7 +6213,7 @@ def agg_get_taiex(start, end):
     current_month = taipei_now().tz_localize(None).normalize().replace(day=1)
     for month in months:
         has_month = bool((cache.index.to_period("M") == month.to_period("M")).any())
-        if has_month and month != current_month:
+        if has_month and month < current_month - pd.DateOffset(months=1):
             continue
         result = twse_json_request(
             AGG_TAIEX_URL,
