@@ -1,1 +1,1 @@
-{"cursor": 0, "status": "完成全市場批次補抓；剩餘欄位由後續排程補齊", "processed": 0, "requests": 141, "bulk": {"dates": 25, "price": 3086, "margin": 3078, "flow": 3475, "lending": 3072}, "updated_at": "2026-12-27T15:51:16.970181+08:00", "errors": {}}
+{"cursor": 19, "status": "已達本輪時間／請求上限，下次續補", "processed": 18, "requests": 180, "bulk": {"dates": 35, "price": 598, "margin": 595, "flow": 1625, "lending": 589}, "updated_at": "2026-12-28T22:52:47.364984+08:00", "errors": {}}
