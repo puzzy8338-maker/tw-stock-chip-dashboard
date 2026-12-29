@@ -1,1 +1,1 @@
-{"cursor": 19, "status": "已達本輪時間／請求上限，下次續補", "processed": 18, "requests": 180, "bulk": {"dates": 35, "price": 598, "margin": 595, "flow": 1625, "lending": 589}, "updated_at": "2026-12-28T22:52:47.364984+08:00", "errors": {}}
+{"cursor": 71, "status": "已達本輪時間／請求上限，下次續補", "processed": 51, "requests": 180, "bulk": {"dates": 35, "price": 208, "margin": 207, "flow": 132, "lending": 207}, "updated_at": "2026-12-29T22:45:48.260886+08:00", "errors": {}}
